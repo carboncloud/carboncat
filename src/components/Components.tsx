@@ -157,7 +157,13 @@ export function Button({ options, className, onClick }: ButtonProps) {
           'flex items-center justify-center px-3 py-2 text-sm transition-colors rounded-lg',
           theme.isDark ? 'hover:bg-neutral-500' : 'hover:bg-neutral-100',
           options.disabled ? 'opacity-50 cursor-not-allowed' : '',
-          theme.isDark ? 'bg-neutral-800/20' : 'bg-white text-gray-600',
+          options.active
+            ? theme.isDark
+              ? 'bg-neutral-200/20'
+              : 'bg-gray-200 text-gray-900'
+            : theme.isDark
+              ? 'bg-neutral-800/20'
+              : 'bg-white text-gray-600',
         ].join(' ')}
       >
         {options.icon && <FontAwesomeIcon icon={options.icon} className="w-4 h-4" />}

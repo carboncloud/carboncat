@@ -4,6 +4,14 @@ export type ReleaseInfo = {
 };
 
 export const Releases: Record<string, ReleaseInfo> = {
+  '0.0.25': {
+    notes: (
+      <>
+        <b>Updates</b>
+        <br />- Button to toggle logarithmic log count in chart
+      </>
+    ),
+  },
   '0.0.24': {
     notes: (
       <>

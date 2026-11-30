@@ -17,7 +17,7 @@ import { useSharedState } from 'components/StateContext';
 import { Error } from 'components/Error';
 import { useClickHouse } from 'components/Clickhouse';
 import { GenerateURLParams } from 'utils/url';
-import { faArrowUpRightFromSquare, faCopy, faSave } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUpRightFromSquare, faCopy, faSave, faWaveSquare } from '@fortawesome/free-solid-svg-icons';
 import { useSettings } from 'components/SettingsContext';
 import { SideMenu } from 'components/SideMenu';
 import { Settings } from 'components/Settings';
@@ -33,7 +33,7 @@ function PageOne() {
   const [chartWidth, setChartWidth] = useState<number>(200);
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  const { settingsState } = useSettings();
+  const { settingsState, settingsDispatch } = useSettings();
   const { userState, userDispatch, appState, appDispatch } = useSharedState();
   const { refreshSqlData } = useClickHouse();
 
@@ -105,6 +105,7 @@ function PageOne() {
             timeRange: rangeUtil.convertRawToRange({ from: userState.timeFrom, to: userState.timeTo }),
             fields: appState.levelFields,
             onChangeTimeRange: handleTimeRangeChange,
+            logScale: settingsState.chartLogScale,
           })}
         </div>
       </div>
@@ -116,6 +117,18 @@ function PageOne() {
           options={DATASOURCES}
           onChange={(d: string) => {
             userDispatch({ type: 'SET_DATASOURCE', payload: d });
+          }}
+        />
+        <Button
+          className="mr-2"
+          options={{
+            label: 'Logarithmic chart scale',
+            disabled: false,
+            icon: faWaveSquare,
+            active: settingsState.chartLogScale,
+          }}
+          onClick={() => {
+            settingsDispatch({ type: 'TOGGLE_CHART_LOG_SCALE' });
           }}
         />
         <Button

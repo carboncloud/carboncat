@@ -6,6 +6,7 @@ interface SettingsState {
   maxNumberOfLines: number;
   sidebarOpen: boolean;
   saveState: boolean;
+  chartLogScale: boolean;
   savedViews: Record<string, UserState>;
 }
 
@@ -14,6 +15,7 @@ const initialSettingsState: SettingsState = {
   maxNumberOfLines: 20000,
   sidebarOpen: true,
   saveState: true,
+  chartLogScale: false,
   savedViews: {},
 };
 
@@ -23,6 +25,7 @@ type SettingsAction =
   | { type: 'SAVE_VIEW'; payload: { name: string; state: UserState } }
   | { type: 'DELETE_VIEW'; payload: string }
   | { type: 'TOGGLE_SAVE_STATE' }
+  | { type: 'TOGGLE_CHART_LOG_SCALE' }
   | { type: 'TOGGLE_SIDEBAR' };
 
 function settingsReducer(state: SettingsState, action: SettingsAction): SettingsState {
@@ -52,6 +55,8 @@ function settingsReducer(state: SettingsState, action: SettingsAction): Settings
       return { ...state, sidebarOpen: !state.sidebarOpen };
     case 'TOGGLE_SAVE_STATE':
       return { ...state, saveState: !state.saveState };
+    case 'TOGGLE_CHART_LOG_SCALE':
+      return { ...state, chartLogScale: !state.chartLogScale };
     default:
       return state;
   }

@@ -1,18 +1,20 @@
 import React from 'react';
 import { TimeSeries } from '@grafana/ui';
 import { toDataFrame, FieldType, DataFrame, TimeRange, Field, makeTimeRange, dateTimeParse } from '@grafana/data';
-import { GraphDrawStyle, BarAlignment, LegendDisplayMode, FieldColorModeId } from '@grafana/schema';
+import { GraphDrawStyle, BarAlignment, LegendDisplayMode, FieldColorModeId, ScaleDistribution } from '@grafana/schema';
 
 export function TimeSeriesBars({
   chartWidth,
   timeRange,
   fields,
   onChangeTimeRange,
+  logScale,
 }: {
   chartWidth: number;
   timeRange: TimeRange;
   fields: Field[];
   onChangeTimeRange: (tr: TimeRange) => void;
+  logScale: boolean;
 }) {
 
   const frame: DataFrame = toDataFrame({
@@ -42,7 +44,8 @@ export function TimeSeriesBars({
           barAlignment: BarAlignment.Center, // center the bars (or 0)
           barWidthFactor: 0.8, // make bars wider (0..1)
 
-          stacking: { mode: 'normal' }       // if you want stacking behavior
+          stacking: { mode: 'normal' },       // if you want stacking behavior
+          scaleDistribution: logScale ? { type: ScaleDistribution.Log, log: 2 } : { type: ScaleDistribution.Linear },
         },
       };
     }

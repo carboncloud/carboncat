@@ -8,7 +8,8 @@ import { faMagnifyingGlassPlus, faMagnifyingGlassMinus, faMagnifyingGlass } from
 import { useTheme2 } from '@grafana/ui';
 import clsx from 'clsx';
 import { SimpleOptions } from 'types/filters';
-import { prettifyHeaderNames } from 'utils/functions';
+import { LogDetailsSelection } from 'types/types';
+import { genLogDetailsSelection, prettifyHeaderNames } from 'utils/functions';
 import { useSharedState } from './StateContext';
 
 export interface TableProps {
@@ -17,6 +18,7 @@ export interface TableProps {
   keys: string[];
   lineHeight: number;
   searchTerm: string;
+  selectedRow: LogDetailsSelection | null;
   setLogDetails: (idx: number | undefined) => void;
 }
 
@@ -246,6 +248,7 @@ export const Table: React.FC<TableProps> = ({
   // showLevel,
   lineHeight,
   searchTerm,
+  selectedRow,
   setLogDetails,
 }) => {
   const theme = useTheme2();
@@ -402,6 +405,14 @@ export const Table: React.FC<TableProps> = ({
       return fields[colIdx].values[rowIndex];
     });
 
+    const rowSelection = genLogDetailsSelection(fields, rowIndex);
+    const isExpanded =
+      selectedRow !== null &&
+      selectedRow.timestamp === rowSelection.timestamp &&
+      selectedRow.app === rowSelection.app &&
+      selectedRow.service === rowSelection.service &&
+      selectedRow.body === rowSelection.body;
+
     return (
       <div
         style={{
@@ -417,10 +428,14 @@ export const Table: React.FC<TableProps> = ({
         role="button"
         onClick={() => setLogDetails(rowIndex)}
         className={clsx(
-          'cursor-pointer border-b-1 text-sm',
-          theme.isDark
-            ? 'border-b-neutral-200/20 hover:bg-neutral-600 bg-neutral-800'
-            : 'border-b-neutral-200 hover:bg-neutral-50'
+          'cursor-pointer border-b-1 border-l-2 text-sm',
+          isExpanded
+            ? theme.isDark
+              ? 'border-b-neutral-200/20 border-l-[#28A0A6] bg-[#28A0A6]/20 hover:bg-[#28A0A6]/25'
+              : 'border-b-neutral-200 border-l-[#28A0A6] bg-[#28A0A6]/10 hover:bg-[#28A0A6]/15'
+            : theme.isDark
+              ? 'border-b-neutral-200/20 border-l-transparent hover:bg-neutral-600 bg-neutral-800'
+              : 'border-b-neutral-200 border-l-transparent hover:bg-neutral-50'
         )}
       >
         {rowData.map((value, idx) => {

@@ -166,6 +166,7 @@ function PageOne() {
             keys={fieldsList}
             lineHeight={settingsState.tableLineHeight}
             searchTerm={userState.searchTerm}
+            selectedRow={userState.selectedRow}
             setLogDetails={handleSetLogDetails}
           />
           {appState.isLoading && (

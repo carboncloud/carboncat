@@ -4,6 +4,15 @@ export type ReleaseInfo = {
 };
 
 export const Releases: Record<string, ReleaseInfo> = {
+  '0.0.26': {
+    notes: (
+      <>
+        <b>Updates</b>
+        <br />- Fix timepicker history
+        <br />- Support timezone settings.
+      </>
+    ),
+  },
   '0.0.25': {
     notes: (
       <>

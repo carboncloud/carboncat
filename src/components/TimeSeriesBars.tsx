@@ -1,17 +1,19 @@
 import React from 'react';
 import { TimeSeries } from '@grafana/ui';
-import { toDataFrame, FieldType, DataFrame, TimeRange, Field, makeTimeRange, dateTimeParse } from '@grafana/data';
+import { toDataFrame, FieldType, DataFrame, TimeRange, TimeZone, Field, makeTimeRange, dateTimeParse } from '@grafana/data';
 import { GraphDrawStyle, BarAlignment, LegendDisplayMode, FieldColorModeId, ScaleDistribution } from '@grafana/schema';
 
 export function TimeSeriesBars({
   chartWidth,
   timeRange,
+  timeZone,
   fields,
   onChangeTimeRange,
   logScale,
 }: {
   chartWidth: number;
   timeRange: TimeRange;
+  timeZone: TimeZone;
   fields: Field[];
   onChangeTimeRange: (tr: TimeRange) => void;
   logScale: boolean;
@@ -60,7 +62,7 @@ export function TimeSeriesBars({
     <TimeSeries
       frames={[frame]}
       timeRange={timeRange}
-      timeZone="browser"
+      timeZone={timeZone}
       width={chartWidth}
       height={120}
       legend={{

@@ -1,8 +1,23 @@
 import { getTemplateSrv } from '@grafana/runtime';
-import { DateTime, Field, isDateTime, VariableOption } from '@grafana/data';
+import { DateTime, Field, isDateTime, TimeZone, VariableOption } from '@grafana/data';
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import { Filter, FilterOperation } from 'types/filters';
 import { LogDetailsSelection } from 'types/types';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+export function formatTimestamp(value: string | number | Date, timeZone: TimeZone, format: string): string {
+  if (timeZone === 'utc') {
+    return dayjs.utc(value).format(format);
+  }
+  if (timeZone && timeZone !== 'browser') {
+    return dayjs(value).tz(timeZone).format(format);
+  }
+  return dayjs(value).format(format);
+}
 
 export function prettifyHeaderNames(name: string, displayLevel: boolean) {
   if (name.startsWith('labels.')) {

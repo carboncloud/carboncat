@@ -12,6 +12,7 @@ export function GenerateURLParams(userState: any, appState: any, absoluteTimeRan
       params.set("from", userState.timeFrom);
       params.set("to", userState.timeTo);
     }
+  if (userState.timeZone) {params.set("tz", userState.timeZone)};
   if (userState.datasource) {params.set("ds", userState.datasource)};
   if (userState.logLevels?.length) {
     params.set("logLevels", btoa(JSON.stringify(userState.logLevels)));

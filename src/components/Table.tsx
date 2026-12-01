@@ -2,14 +2,13 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Field } from '@grafana/data';
 import { FixedSizeList as List } from 'react-window';
 import AutoSizer from 'react-virtualized-auto-sizer';
-import dayjs from 'dayjs';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMagnifyingGlassPlus, faMagnifyingGlassMinus, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { useTheme2 } from '@grafana/ui';
 import clsx from 'clsx';
 import { SimpleOptions } from 'types/filters';
 import { LogDetailsSelection } from 'types/types';
-import { genLogDetailsSelection, prettifyHeaderNames } from 'utils/functions';
+import { formatTimestamp, genLogDetailsSelection, prettifyHeaderNames } from 'utils/functions';
 import { useSharedState } from './StateContext';
 
 export interface TableProps {
@@ -34,10 +33,10 @@ const CellContent: React.FC<CellContentProps> = ({ options, columnName, value, s
   let displayValue = value;
   const dateFormat = 'MMM DD HH:mm:ss.SSS';
 
-  const { userDispatch } = useSharedState();
+  const { userDispatch, userState } = useSharedState();
 
   if (columnName === 'timestamp') {
-    displayValue = dayjs(value).format(dateFormat);
+    displayValue = formatTimestamp(value, userState.timeZone, dateFormat);
   } else if (columnName === 'level') {
     let color;
     switch (value) {

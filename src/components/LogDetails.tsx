@@ -3,13 +3,12 @@ import React, { useState, useEffect, useRef } from 'react';
 
 import { useTheme2 } from '@grafana/ui';
 import clsx from 'clsx';
-import dayjs from 'dayjs';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark, faCopy, faCode, faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { faGolang, faPython, faHackerrank, faReact } from '@fortawesome/free-brands-svg-icons';
 import { SimpleOptions } from 'types/filters';
-import { stringToDarkColor, timeAgo } from 'utils/functions';
+import { formatTimestamp, stringToDarkColor, timeAgo } from 'utils/functions';
 import { useSharedState } from './StateContext';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -147,7 +146,7 @@ export const LogDetails: React.FC<LogDetailsProps> = ({ options, fields, setLogD
                 {keyVals['level']}
               </div>
               <span className={`font-bold text-sm ml-2`}>
-                {dayjs(keyVals['timestamp']).format('MMM DD, YYYY [at] HH:mm:ss.SSS')}
+                {formatTimestamp(keyVals['timestamp'], userState.timeZone, 'MMM DD, YYYY [at] HH:mm:ss.SSS')}
               </span>
               <span className={`text-sm ml-2 text-neutral-400`}>({displayTimeAgo})</span>
             </div>

@@ -83,6 +83,8 @@ function PageOne() {
 
   const fieldsList = getFieldNames(keys, userState.selectedFields, userState.selectedLabels);
 
+  const timeRangeHistory = userState.timeRangeHistory.map((h) => rangeUtil.convertRawToRange({ from: h.from, to: h.to }));
+
   const options: SimpleOptions = {
     traceUrl: 'd/cc-trace-viewer/trace-viewer?var-traceID={{ traceID }}',
     text: '',
@@ -103,6 +105,7 @@ function PageOne() {
           {TimeSeriesBars({
             chartWidth,
             timeRange: rangeUtil.convertRawToRange({ from: userState.timeFrom, to: userState.timeTo }),
+            timeZone: userState.timeZone,
             fields: appState.levelFields,
             onChangeTimeRange: handleTimeRangeChange,
             logScale: settingsState.chartLogScale,
@@ -154,8 +157,12 @@ function PageOne() {
         />
         <TimeRangePicker
           value={rangeUtil.convertRawToRange({ from: userState.timeFrom, to: userState.timeTo })}
+          timeZone={userState.timeZone}
+          history={timeRangeHistory}
           onChange={handleTimeRangeChange}
-          onChangeTimeZone={() => {}}
+          onChangeTimeZone={(tz) => {
+            userDispatch({ type: 'SET_TIMEZONE', payload: tz });
+          }}
           onMoveBackward={() => {}}
           onMoveForward={() => {}}
           onZoom={() => {}}

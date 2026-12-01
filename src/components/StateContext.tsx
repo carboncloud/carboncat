@@ -1,4 +1,4 @@
-import { Field, rangeUtil, TimeRange } from '@grafana/data';
+import { Field, rangeUtil, TimeRange, TimeZone } from '@grafana/data';
 import React, { createContext, useContext, useReducer, ReactNode, Dispatch, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Filter } from 'types/filters';
@@ -17,6 +17,8 @@ export interface UserState {
   filters: Filter[];
   timeFrom: string;
   timeTo: string;
+  timeZone: TimeZone;
+  timeRangeHistory: Array<{ from: string; to: string }>;
   datasource: string;
   logLevels: string[];
   refreshInterval: string;
@@ -33,6 +35,8 @@ const initialUserState: UserState = {
   filters: [],
   timeFrom: 'now-5m',
   timeTo: 'now',
+  timeZone: 'browser',
+  timeRangeHistory: [],
   datasource: DATASOURCES[0].value,
   logLevels: ['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'],
   refreshInterval: '',
@@ -80,6 +84,7 @@ type UserAction =
   | { type: 'FILTER_ADD'; payload: Filter }
   | { type: 'FILTER_ONLY'; payload: Filter }
   | { type: 'SET_TIMERANGE'; payload: TimeRange }
+  | { type: 'SET_TIMEZONE'; payload: TimeZone }
   | { type: 'SET_DATASOURCE'; payload: string }
   | { type: 'SET_LOGLEVELS'; payload: string[] }
   | { type: 'SET_REFRESH_INTERVAL'; payload: string }
@@ -130,12 +135,22 @@ function userReducer(state: UserState, action: UserAction): UserState {
       return { ...state, filters: handleFilterChange(state.filters, action.payload, 'add') };
     case 'FILTER_ONLY':
       return { ...state, filters: handleFilterChange(state.filters, action.payload, 'only') };
-    case 'SET_TIMERANGE':
+    case 'SET_TIMERANGE': {
+      const from = parseTimeRangeRaw(action.payload.raw.from);
+      const to = parseTimeRangeRaw(action.payload.raw.to);
+      const isAbsolute = !rangeUtil.isRelativeTimeRange(action.payload.raw);
+      const timeRangeHistory = isAbsolute
+        ? [{ from, to }, ...state.timeRangeHistory.filter((h) => h.from !== from || h.to !== to)].slice(0, 4)
+        : state.timeRangeHistory;
       return {
         ...state,
-        timeFrom: parseTimeRangeRaw(action.payload.raw.from),
-        timeTo: parseTimeRangeRaw(action.payload.raw.to),
+        timeFrom: from,
+        timeTo: to,
+        timeRangeHistory,
       };
+    }
+    case 'SET_TIMEZONE':
+      return { ...state, timeZone: action.payload };
     case 'SET_DATASOURCE':
       return { ...state, datasource: action.payload };
     case 'SET_LOGLEVELS':
@@ -281,7 +296,7 @@ export function useSharedState(): StateContextType {
 function getUserState(): UserState {
   const savedState = localStorage.getItem('carboncat.userState');
   try {
-    return savedState ? JSON.parse(savedState) : initialUserState;
+    return savedState ? { ...initialUserState, ...JSON.parse(savedState) } : initialUserState;
   } catch (error) {
     console.error('could not parse userState, using initial state: ' + error);
   }
@@ -306,6 +321,9 @@ const userStateFromQueryParams = (u: URLSearchParams, persistantUserState: boole
   if (u.get('from') && u.get('to')) {
     us.timeFrom = u.get('from') as string;
     us.timeTo = u.get('to') as string;
+  }
+  if (u.get('tz')) {
+    us.timeZone = u.get('tz') as TimeZone;
   }
   if (u.get('ds')) {
     us.datasource = u.get('ds') as string;

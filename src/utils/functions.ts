@@ -126,6 +126,8 @@ export const generateFilterString = (filters: Filter[]) => {
     }
     if (operation === '~') {
       outStr += ` AND ( ${key} ILIKE '%${value}%' )`;
+    } else if (operation === '!~') {
+      outStr += ` AND ( ${key} NOT ILIKE '%${value}%' )`;
     } else {
       outStr += ` AND ( ${key} ${operation} '${value}' )`;
     }

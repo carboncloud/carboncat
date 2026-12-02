@@ -4,12 +4,20 @@ export type ReleaseInfo = {
 };
 
 export const Releases: Record<string, ReleaseInfo> = {
+  '0.0.27': {
+    notes: (
+      <>
+        <b>Updates</b>
+        <br />- Add negate filter term !~ to search
+      </>
+    ),
+  },
   '0.0.26': {
     notes: (
       <>
         <b>Updates</b>
         <br />- Fix timepicker history
-        <br />- Support timezone settings.
+        <br />- Support timezone settings
       </>
     ),
   },

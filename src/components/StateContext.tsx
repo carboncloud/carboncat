@@ -23,6 +23,7 @@ export interface UserState {
   logLevels: string[];
   refreshInterval: string;
   selectedRow: LogDetailsSelection | null;
+  selectedRowIndex: number | null;
   selectedFields: string[];
   selectedLabels: string[];
 }
@@ -41,6 +42,7 @@ const initialUserState: UserState = {
   logLevels: ['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'],
   refreshInterval: '',
   selectedRow: null,
+  selectedRowIndex: null,
   selectedFields: ['level', 'timestamp', 'traceID', 'spanID', 'app', 'service', 'body'],
   selectedLabels: [],
 };
@@ -88,7 +90,7 @@ type UserAction =
   | { type: 'SET_DATASOURCE'; payload: string }
   | { type: 'SET_LOGLEVELS'; payload: string[] }
   | { type: 'SET_REFRESH_INTERVAL'; payload: string }
-  | { type: 'SET_LOG_DETAILS'; payload: LogDetailsSelection }
+  | { type: 'SET_LOG_DETAILS'; payload: { selection: LogDetailsSelection; rowIndex: number } }
   | { type: 'CLOSE_LOG_DETAILS' }
   | { type: 'TOGGLE_LABEL'; payload: string }
   | { type: 'TOGGLE_FIELD'; payload: string }
@@ -158,9 +160,9 @@ function userReducer(state: UserState, action: UserAction): UserState {
     case 'SET_REFRESH_INTERVAL':
       return { ...state, refreshInterval: action.payload };
     case 'SET_LOG_DETAILS':
-      return { ...state, selectedRow: action.payload };
+      return { ...state, selectedRow: action.payload.selection, selectedRowIndex: action.payload.rowIndex };
     case 'CLOSE_LOG_DETAILS':
-      return { ...state, selectedRow: null };
+      return { ...state, selectedRow: null, selectedRowIndex: null };
     case 'TOGGLE_LABEL':
       return {
         ...state,

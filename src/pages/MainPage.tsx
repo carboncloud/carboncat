@@ -67,6 +67,7 @@ function PageOne() {
 
     const ld = genLogDetailsSelection(appState.logFields, row);
     if (
+      userState.selectedRowIndex === row &&
       userState.selectedRow?.timestamp === ld?.timestamp &&
       userState.selectedRow?.app === ld?.app &&
       userState.selectedRow?.service === ld?.service &&
@@ -78,7 +79,7 @@ function PageOne() {
       userDispatch({ type: 'CLOSE_LOG_DETAILS' });
       return;
     }
-    userDispatch({ type: 'SET_LOG_DETAILS', payload: ld });
+    userDispatch({ type: 'SET_LOG_DETAILS', payload: { selection: ld, rowIndex: row } });
   };
 
   const fieldsList = getFieldNames(keys, userState.selectedFields, userState.selectedLabels);
@@ -187,6 +188,7 @@ function PageOne() {
             lineHeight={settingsState.tableLineHeight}
             searchTerm={userState.searchTerm}
             selectedRow={userState.selectedRow}
+            selectedRowIndex={userState.selectedRowIndex}
             setLogDetails={handleSetLogDetails}
           />
           {appState.isLoading && (

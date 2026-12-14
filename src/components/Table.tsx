@@ -18,6 +18,7 @@ export interface TableProps {
   lineHeight: number;
   searchTerm: string;
   selectedRow: LogDetailsSelection | null;
+  selectedRowIndex: number | null;
   setLogDetails: (idx: number | undefined) => void;
 }
 
@@ -248,6 +249,7 @@ export const Table: React.FC<TableProps> = ({
   lineHeight,
   searchTerm,
   selectedRow,
+  selectedRowIndex,
   setLogDetails,
 }) => {
   const theme = useTheme2();
@@ -383,6 +385,34 @@ export const Table: React.FC<TableProps> = ({
     });
   }, [fields, sortField, sortDirection, rowCount]);
 
+  // Rows are identified by a timestamp/app/service/body tuple rather than a stable id, so
+  // duplicate log lines can produce multiple matches. Disambiguate by preferring whichever
+  // match sits at the row index that was actually clicked, falling back to the first match.
+  const expandedRowIndex = useMemo(() => {
+    if (selectedRow === null) {
+      return null;
+    }
+
+    const matches: number[] = [];
+    for (let i = 0; i < rowCount; i++) {
+      const rowSelection = genLogDetailsSelection(fields, i);
+      if (
+        selectedRow.timestamp === rowSelection.timestamp &&
+        selectedRow.app === rowSelection.app &&
+        selectedRow.service === rowSelection.service &&
+        selectedRow.body === rowSelection.body
+      ) {
+        matches.push(i);
+      }
+    }
+
+    if (matches.length === 0) {
+      return null;
+    }
+
+    return selectedRowIndex !== null && matches.includes(selectedRowIndex) ? selectedRowIndex : matches[0];
+  }, [fields, rowCount, selectedRow, selectedRowIndex]);
+
   // const TableRowWithKeys = createTableRow(options, keys, fields, setSelectedFilters);
 
   const Row = ({ index, style }: { index: number; style: React.CSSProperties }) => {
@@ -404,13 +434,7 @@ export const Table: React.FC<TableProps> = ({
       return fields[colIdx].values[rowIndex];
     });
 
-    const rowSelection = genLogDetailsSelection(fields, rowIndex);
-    const isExpanded =
-      selectedRow !== null &&
-      selectedRow.timestamp === rowSelection.timestamp &&
-      selectedRow.app === rowSelection.app &&
-      selectedRow.service === rowSelection.service &&
-      selectedRow.body === rowSelection.body;
+    const isExpanded = rowIndex === expandedRowIndex;
 
     return (
       <div

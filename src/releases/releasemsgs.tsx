@@ -4,6 +4,14 @@ export type ReleaseInfo = {
 };
 
 export const Releases: Record<string, ReleaseInfo> = {
+  '0.0.28': {
+    notes: (
+      <>
+        <b>Updates</b>
+        <br />- Bugfix highlighted selected log rows
+      </>
+    ),
+  },
   '0.0.27': {
     notes: (
       <>
